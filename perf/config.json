@@ -11,7 +11,7 @@
         }
     },
     "thresholds": {
-        "failed requests": [
+        "failed_requests": [
             "rate<0.01"
         ],
         "http_req_duration{scenario:books_endpoints}": [

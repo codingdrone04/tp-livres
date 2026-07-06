@@ -1,7 +1,7 @@
 import http from 'k6/http';
 import { Rate } from 'k6/metrics';
 
-const failureRate = new Rate('failed requests');
+const failureRate = new Rate('failed_requests');
 
 const BASE_URL = __ENV.BASE_URL || 'http://localhost:8080';
 
