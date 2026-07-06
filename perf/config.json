@@ -1,0 +1,21 @@
+{
+    "discardResponseBodies": true,
+    "scenarios": {
+        "books_endpoints": {
+            "executor": "constant-arrival-rate",
+            "rate": 50,
+            "duration": "10s",
+            "preAllocatedVUs": 5,
+            "maxVUs": 100,
+            "exec": "test_books_endpoints"
+        }
+    },
+    "thresholds": {
+        "failed requests": [
+            "rate<0.01"
+        ],
+        "http_req_duration{scenario:books_endpoints}": [
+            "p(95)<50"
+        ]
+    }
+}
