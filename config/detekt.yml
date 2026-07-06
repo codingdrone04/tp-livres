@@ -1,0 +1,18 @@
+build:
+  maxIssues: 0
+
+style:
+  MagicNumber:
+    active: true
+    ignorePropertyDeclaration: true
+    ignoreAnnotation: true
+
+performance:
+  # Faux positif sur le main Spring Boot idiomatique : runApplication<...>(*args)
+  SpreadOperator:
+    active: false
+
+complexity:
+  LongMethod:
+    active: true
+    threshold: 60
