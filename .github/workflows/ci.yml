@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        run: ./gradlew assemble
+
+      - name: Unit tests
+        run: ./gradlew test
+
+      - name: Integration tests
+        run: ./gradlew testIntegration
+
+      - name: Component tests
+        run: ./gradlew testComponent
+
+      - name: Architecture tests
+        run: ./gradlew testArchitecture
+
+      - name: Lint (detekt)
+        run: ./gradlew detekt
+
+      - name: Publish test results
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        if: always()
+        with:
+          files: |
+            build/test-results/test/**/*.xml
+            build/test-results/testIntegration/**/*.xml
+            build/test-results/testComponent/**/*.xml
+            build/test-results/testArchitecture/**/*.xml
+
+      - name: Code coverage (JaCoCo)
+        run: ./gradlew jacocoTestReport
+
+      - name: Publish JaCoCo report
+        uses: madrapps/jacoco-report@v1.7.1
+        if: github.event_name == 'pull_request'
+        with:
+          paths: build/reports/jacoco/test/jacocoTestReport.xml
+          token: ${{ secrets.GITHUB_TOKEN }}
+          min-coverage-overall: 80
+
+      - name: Mutation tests (PIT)
+        run: ./gradlew pitest
+
+      - name: Upload reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports
+          path: |
+            build/reports/jacoco
+            build/reports/pitest
+            build/reports/tests
+            build/reports/cucumber.html
