@@ -1,7 +1,10 @@
 package com.xenfroz.books.domain.usecase
 
+import com.xenfroz.books.domain.exception.BookAlreadyReservedException
+import com.xenfroz.books.domain.exception.BookNotFoundException
 import com.xenfroz.books.domain.model.Book
 import com.xenfroz.books.domain.port.BookRepository
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
@@ -44,6 +47,42 @@ class BookUseCaseTest : FunSpec({
 
         // Assert
         books.shouldContainExactly(candide, germinal, lesMiserables)
+    }
+
+    test("reserve an available book should write the reservation in the repository") {
+        // Arrange
+        val book = Book(title = "Candide", author = "Voltaire")
+        every { bookRepository.findAll() } returns listOf(book)
+        justRun { bookRepository.reserve(book) }
+
+        // Act
+        bookUseCase.reserveBook("Candide")
+
+        // Assert
+        verify(exactly = 1) { bookRepository.reserve(book) }
+    }
+
+    test("reserve a book that does not exist should throw an error") {
+        // Arrange
+        every { bookRepository.findAll() } returns emptyList()
+
+        // Act & Assert
+        shouldThrow<BookNotFoundException> {
+            bookUseCase.reserveBook("Candide")
+        }
+        verify(exactly = 0) { bookRepository.reserve(any()) }
+    }
+
+    test("reserve an already reserved book should throw an error") {
+        // Arrange
+        val book = Book(title = "Candide", author = "Voltaire", reserved = true)
+        every { bookRepository.findAll() } returns listOf(book)
+
+        // Act & Assert
+        shouldThrow<BookAlreadyReservedException> {
+            bookUseCase.reserveBook("Candide")
+        }
+        verify(exactly = 0) { bookRepository.reserve(any()) }
     }
 
     test("list books should return an empty list when the repository is empty") {

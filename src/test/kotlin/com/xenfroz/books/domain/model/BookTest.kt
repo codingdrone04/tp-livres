@@ -15,6 +15,14 @@ class BookTest : FunSpec({
         book.author shouldBe "Victor Hugo"
     }
 
+    test("a new book should not be reserved by default") {
+        // Arrange & Act
+        val book = Book(title = "Les Misérables", author = "Victor Hugo")
+
+        // Assert
+        book.reserved shouldBe false
+    }
+
     test("create a book with an empty title should throw an error") {
         // Arrange & Act & Assert
         shouldThrow<IllegalArgumentException> {
