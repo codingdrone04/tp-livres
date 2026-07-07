@@ -11,10 +11,11 @@ class BookDAO(private val namedParameterJdbcTemplate: NamedParameterJdbcTemplate
 
     override fun save(book: Book) {
         namedParameterJdbcTemplate.update(
-            "INSERT INTO book (title, author) VALUES (:title, :author)",
+            "INSERT INTO book (title, author, reserved) VALUES (:title, :author, :reserved)",
             mapOf(
                 "title" to book.title,
                 "author" to book.author,
+                "reserved" to book.reserved,
             ),
         )
     }
@@ -25,7 +26,15 @@ class BookDAO(private val namedParameterJdbcTemplate: NamedParameterJdbcTemplate
                 Book(
                     title = rs.getString("title"),
                     author = rs.getString("author"),
+                    reserved = rs.getBoolean("reserved"),
                 )
             }
+    }
+
+    override fun reserve(book: Book) {
+        namedParameterJdbcTemplate.update(
+            "UPDATE book SET reserved = true WHERE title = :title",
+            mapOf("title" to book.title),
+        )
     }
 }

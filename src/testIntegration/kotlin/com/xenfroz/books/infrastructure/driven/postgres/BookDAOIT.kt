@@ -65,6 +65,41 @@ class BookDAOIT(
             )
         }
 
+        test("findAll should return the reservation state of each book") {
+            // Arrange
+            namedParameterJdbcTemplate.update(
+                "INSERT INTO book (title, author, reserved) VALUES (:title, :author, :reserved)",
+                mapOf("title" to "Candide", "author" to "Voltaire", "reserved" to true),
+            )
+
+            // Act
+            val books = bookDAO.findAll()
+
+            // Assert
+            books.shouldContainExactlyInAnyOrder(
+                Book(title = "Candide", author = "Voltaire", reserved = true),
+            )
+        }
+
+        test("reserve should mark the book as reserved in the database") {
+            // Arrange
+            val book = Book(title = "Candide", author = "Voltaire")
+            namedParameterJdbcTemplate.update(
+                "INSERT INTO book (title, author) VALUES (:title, :author)",
+                mapOf("title" to book.title, "author" to book.author),
+            )
+
+            // Act
+            bookDAO.reserve(book)
+
+            // Assert
+            val stored = namedParameterJdbcTemplate.query(
+                "SELECT title, author, reserved FROM book",
+                MapSqlParameterSource(),
+            ) { rs, _ -> Book(rs.getString("title"), rs.getString("author"), rs.getBoolean("reserved")) }
+            stored.shouldContainExactlyInAnyOrder(book.copy(reserved = true))
+        }
+
         test("findAll should return an empty list when the database is empty") {
             // Act
             val books = bookDAO.findAll()
