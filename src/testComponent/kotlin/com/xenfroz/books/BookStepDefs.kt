@@ -60,6 +60,40 @@ class BookStepDefs {
             .statusCode(200)
     }
 
+    @Given("the user reserves the book {string}")
+    fun reserveBook(title: String) {
+        given()
+            .`when`()
+            .post("/books/{title}/reserve", title)
+            .then()
+            .statusCode(204)
+    }
+
+    @When("the user tries to reserve the book {string}")
+    fun tryToReserveBook(title: String) {
+        lastCreationStatusCode = given()
+            .`when`()
+            .post("/books/{title}/reserve", title)
+            .then()
+            .extract().statusCode()
+    }
+
+    @Then("the book {string} should be reserved")
+    fun bookShouldBeReserved(title: String) {
+        val body = lastBookResult.extract().body().jsonPath()
+        body.getBoolean("find { it.title == '$title' }.reserved") shouldBe true
+    }
+
+    @Then("the reservation should be rejected with a conflict")
+    fun reservationShouldBeRejectedWithConflict() {
+        lastCreationStatusCode shouldBe 409
+    }
+
+    @Then("the reservation should be rejected as not found")
+    fun reservationShouldBeRejectedAsNotFound() {
+        lastCreationStatusCode shouldBe 404
+    }
+
     @When("the user tries to create a book with a blank title")
     fun tryToCreateBookWithBlankTitle() {
         lastCreationStatusCode = given()

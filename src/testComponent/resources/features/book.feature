@@ -9,6 +9,22 @@ Feature: books management
       | Candide        | Voltaire    |
       | Les Misérables | Victor Hugo |
 
+  Scenario: the user reserves an available book
+    Given the user creates the book "Candide" written by "Voltaire"
+    When the user reserves the book "Candide"
+    And the user gets all books
+    Then the book "Candide" should be reserved
+
+  Scenario: a book cannot be reserved twice
+    Given the user creates the book "Candide" written by "Voltaire"
+    And the user reserves the book "Candide"
+    When the user tries to reserve the book "Candide"
+    Then the reservation should be rejected with a conflict
+
+  Scenario: an unknown book cannot be reserved
+    When the user tries to reserve the book "Unknown"
+    Then the reservation should be rejected as not found
+
   Scenario: the user cannot create a book with a blank title
     When the user tries to create a book with a blank title
     Then the creation should be rejected

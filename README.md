@@ -3,12 +3,13 @@
 Application de gestion de liste de livres (Spring Boot + Kotlin) en architecture hexagonale,
 support du TP du cours *Méthodologie de tests et tests unitaires* (Mastère 2 Ynov).
 
-Un livre a un **titre** et un **auteur** (non vides). Deux actions :
+Un livre a un **titre** et un **auteur** (non vides), et peut être **réservé**. Trois actions :
 
 | Route | Description |
 | --- | --- |
-| `GET /books` | Liste tous les livres triés par titre |
+| `GET /books` | Liste tous les livres triés par titre, avec leur disponibilité (`reserved`) |
 | `POST /books` | Crée un livre (`{"title": "...", "author": "..."}`) → 201, ou 400 si invalide |
+| `POST /books/{title}/reserve` | Réserve un livre → 204, 404 si inconnu, 409 si déjà réservé |
 
 ## Architecture
 
