@@ -1,6 +1,8 @@
 package com.xenfroz.books.infrastructure.driving.controller
 
 import com.ninjasquad.springmockk.MockkBean
+import com.xenfroz.books.domain.exception.BookAlreadyReservedException
+import com.xenfroz.books.domain.exception.BookNotFoundException
 import com.xenfroz.books.domain.model.Book
 import com.xenfroz.books.domain.usecase.BookUseCase
 import io.kotest.core.spec.style.FunSpec
@@ -28,7 +30,7 @@ class BookControllerIT(
             // Arrange
             every { bookUseCase.listBooks() } returns listOf(
                 Book(title = "Candide", author = "Voltaire"),
-                Book(title = "Les Misérables", author = "Victor Hugo"),
+                Book(title = "Les Misérables", author = "Victor Hugo", reserved = true),
             )
 
             // Act & Assert
@@ -42,11 +44,13 @@ class BookControllerIT(
                             [
                                 {
                                     "title": "Candide",
-                                    "author": "Voltaire"
+                                    "author": "Voltaire",
+                                    "reserved": false
                                 },
                                 {
                                     "title": "Les Misérables",
-                                    "author": "Victor Hugo"
+                                    "author": "Victor Hugo",
+                                    "reserved": true
                                 }
                             ]
                             """.trimIndent()
@@ -90,6 +94,41 @@ class BookControllerIT(
             }
 
             verify(exactly = 0) { bookUseCase.addBook(any()) }
+        }
+
+        test("POST /books/{title}/reserve should reserve the book and return 204") {
+            // Arrange
+            justRun { bookUseCase.reserveBook("Candide") }
+
+            // Act & Assert
+            mockMvc.post("/books/{title}/reserve", "Candide")
+                .andExpect {
+                    status { isNoContent() }
+                }
+
+            verify(exactly = 1) { bookUseCase.reserveBook("Candide") }
+        }
+
+        test("POST /books/{title}/reserve should return 404 when the book does not exist") {
+            // Arrange
+            every { bookUseCase.reserveBook("Unknown") } throws BookNotFoundException("Unknown")
+
+            // Act & Assert
+            mockMvc.post("/books/{title}/reserve", "Unknown")
+                .andExpect {
+                    status { isNotFound() }
+                }
+        }
+
+        test("POST /books/{title}/reserve should return 409 when the book is already reserved") {
+            // Arrange
+            every { bookUseCase.reserveBook("Candide") } throws BookAlreadyReservedException("Candide")
+
+            // Act & Assert
+            mockMvc.post("/books/{title}/reserve", "Candide")
+                .andExpect {
+                    status { isConflict() }
+                }
         }
 
         test("POST /books should return 400 when the domain rejects the book") {
